@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tip &amp; Split Calculator | Krisseah</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+    :root {
+      --calc-bg: #111315;
+      --calc-card: #1a1d21;
+      --calc-field: #111315;
+      --calc-text: #f3f4f6;
+      --calc-muted: #9ca3af;
+      --calc-accent: #f59e0b;
+      --calc-border: rgba(245, 158, 11, 0.28);
+    }
+    body {
+      background:
+        linear-gradient(rgba(17, 19, 21, 0.92), rgba(17, 19, 21, 0.95)),
+        url('tip.jpeg') center / cover fixed no-repeat;
+      color: var(--calc-text);
+      min-height: 100vh;
+      padding: 3rem 7%;
+    }
+    input, .preset-btn, .result span:last-child { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--calc-accent); text-decoration: none; font-weight: 600; border: 1px solid var(--calc-border); padding: 0.55rem 1.2rem; border-radius: 999px; margin-bottom: 2rem; transition: 0.25s ease; }
+    .back-link:hover { background: var(--calc-accent); color: var(--calc-bg); }
+    .box { max-width: 520px; margin: 0 auto; background: var(--calc-card); border: 1px solid var(--calc-border); border-radius: 1.2rem; padding: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+    h1 span { color: var(--calc-accent); }
+    label { font-size: 0.9rem; color: var(--calc-muted); display: flex; flex-direction: column; gap: 0.4rem; }
+    input { padding: 0.8rem 1rem; border-radius: 0.7rem; border: 1px solid var(--calc-border); background: var(--calc-field); color: var(--calc-text); font-size: 1rem; outline: none; }
+    input:focus { border-color: var(--calc-accent); }
+    .presets { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .preset-btn { padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--calc-border); background: transparent; color: var(--calc-text); cursor: pointer; font-size: 0.85rem; }
+    .preset-btn:hover, .preset-btn.active { background: var(--calc-accent); color: var(--calc-bg); font-weight: 600; }
+    .result { background: var(--calc-field); border: 1px solid var(--calc-border); border-radius: 0.8rem; padding: 1.2rem; margin-top: 0.4rem; }
+    .result p { display: flex; justify-content: space-between; margin-bottom: 0.55rem; }
+    .result p:last-child { margin-bottom: 0; color: var(--calc-accent); font-weight: 700; font-size: 1.18rem; }
+  </style>
+</head>
+<body>
+  <a href="index.html#projects" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+  <div class="box">
+    <h1>Tip &amp; <span>Split</span></h1>
+    <label>Bill Amount (₱) <input type="number" id="bill" min="0" step="0.01" placeholder="0.00"></label>
+    <div class="presets">
+      <button type="button" class="preset-btn" data-tip="5">5%</button>
+      <button type="button" class="preset-btn active" data-tip="10">10%</button>
+      <button type="button" class="preset-btn" data-tip="15">15%</button>
+      <button type="button" class="preset-btn" data-tip="20">20%</button>
+    </div>
+    <label>Tip (%) <input type="number" id="tip" min="0" value="10"></label>
+    <label>People <input type="number" id="people" min="1" value="1"></label>
+    <div class="result">
+      <p><span>Tip Total</span><span id="tipOut">₱0.00</span></p>
+      <p><span>Grand Total</span><span id="totalOut">₱0.00</span></p>
+      <p><span>Per Person</span><span id="perPersonOut">₱0.00</span></p>
+    </div>
+  </div>
+
+  <script>
+    const bill = document.getElementById('bill');
+    const tip = document.getElementById('tip');
+    const people = document.getElementById('people');
+    const tipOut = document.getElementById('tipOut');
+    const totalOut = document.getElementById('totalOut');
+    const perPersonOut = document.getElementById('perPersonOut');
+    const presets = document.querySelectorAll('.preset-btn');
+
+    function update() {
+      const b = Math.max(0, parseFloat(bill.value) || 0);
+      const t = Math.max(0, parseFloat(tip.value) || 0);
+      const p = Math.max(1, parseInt(people.value, 10) || 1);
+      const tipAmt = (b * t) / 100;
+      const total = b + tipAmt;
+      tipOut.textContent = `₱${tipAmt.toFixed(2)}`;
+      totalOut.textContent = `₱${total.toFixed(2)}`;
+      perPersonOut.textContent = `₱${(total / p).toFixed(2)}`;
+    }
+
+    presets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        presets.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        tip.value = btn.dataset.tip;
+        update();
+      });
+    });
+
+    tip.addEventListener('input', () => {
+      presets.forEach((b) => b.classList.toggle('active', b.dataset.tip === tip.value));
+      update();
+    });
+
+    [bill, people].forEach((el) => el.addEventListener('input', update));
+    update();
+  </script>
+</body>
+</html>
